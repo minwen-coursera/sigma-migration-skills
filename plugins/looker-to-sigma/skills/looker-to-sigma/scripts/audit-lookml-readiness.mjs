@@ -15,6 +15,7 @@ const rank = { clean: 0, caveat: 1, blocked: 2 };
 const worst = (...xs) => xs.reduce((a, b) => rank[b] > rank[a] ? b : a, "clean");
 const arr = v => v == null ? [] : Array.isArray(v) ? v : [v];
 const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const elementKey = s => norm(String(s || "").replace(/ View$/, ""));
 const display = s => String(s || "").replace(/([a-z])([A-Z])/g, "$1_$2")
   .split(/[_\s/-]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 
@@ -105,7 +106,7 @@ function dependencyInfo(fields) {
 function emitted(result) {
   const names = new Set(), formulas = new Map(), byView = new Map();
   for (const page of result.model?.pages || []) for (const el of page.elements || []) {
-    const viewKey = norm(String(el.name || "").replace(/ View$/, ""));
+    const viewKey = elementKey(el.name);
     if (!byView.has(viewKey)) byView.set(viewKey, new Set());
     for (const item of [...(el.columns || []), ...(el.metrics || [])]) {
       const name = item.name || String(item.formula || "").match(/\/([^/\]]+)\]$/)?.[1];
@@ -155,8 +156,8 @@ function candidateNames(f) {
 // element `view.label || display(viewName)`, so a labelled view's fields are
 // emitted under the label, not the view name.
 function elementKeys(view, viewName) {
-  const out = [norm(display(viewName))];
-  if (view?.label && typeof view.label === "string") out.push(norm(view.label));
+  const out = [elementKey(display(viewName))];
+  if (view?.label && typeof view.label === "string") out.push(elementKey(view.label));
   return [...new Set(out.filter(Boolean))];
 }
 
